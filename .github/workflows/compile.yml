@@ -74,7 +74,9 @@ jobs:
                   *mfrc*) ./bin/arduino-cli lib install "MFRC522" || true; continue ;;
                   *liquidcrystal*i2c*|*liquidcrystal_i2c*) ./bin/arduino-cli lib install "LiquidCrystal I2C" || true; continue ;;
                   *liquidcrystal*) ./bin/arduino-cli lib install "LiquidCrystal" || true; continue ;;
-                  *arduinojson*) ./bin/arduino-cli lib install "ArduinoJson" || true; continue ;;
+                  # DynamicJsonDocument / StaticJsonDocument require ArduinoJson 6.x
+                  *arduinojson@*) ./bin/arduino-cli lib install "$trim_lib" || true; continue ;;
+                  *arduinojson*) ./bin/arduino-cli lib install "ArduinoJson@6.21.5" || true; continue ;;
                   *pubsub*) ./bin/arduino-cli lib install "PubSubClient" || true; continue ;;
                   *tinygps*) ./bin/arduino-cli lib install "TinyGPSPlus" || true; continue ;;
                   *softwareserial*) ./bin/arduino-cli lib install "EspSoftwareSerial" || true; continue ;;
