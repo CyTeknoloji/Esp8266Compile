@@ -60,8 +60,24 @@ jobs:
           echo "Uygulamadan gelen kutuphane listesi: [${LIBS:-bos}]"
           if [ ! -z "$LIBS" ]; then
             echo "$LIBS" | tr ',' '\n' | while read lib; do
-              case "$lib" in *lm:*|*git:*) continue ;; esac
               trim_lib=$(echo "$lib" | xargs)
+              case "$trim_lib" in
+                lm:*|LM:*)
+                  trim_lib="${trim_lib#lm:}"
+                  trim_lib="${trim_lib#LM:}"
+                  trim_lib=$(echo "$trim_lib" | xargs)
+                  ;;
+                git:*|GIT:*|http://*|https://*)
+                  git_url="$trim_lib"
+                  case "$git_url" in
+                    git:*) git_url="${git_url#git:}" ;;
+                    GIT:*) git_url="${git_url#GIT:}" ;;
+                  esac
+                  echo "--- Git kurulum: $git_url ---"
+                  ${CLI:-./bin/arduino-cli} lib install --git-url "$git_url" || true
+                  continue
+                  ;;
+              esac
               if [ ! -z "$trim_lib" ]; then
                 echo "--- İşleniyor: $trim_lib ---"
 
@@ -109,8 +125,9 @@ jobs:
           printf '%s\n' "$LIBS" | tr ',' '\n' | while IFS= read -r raw; do
             item="$(printf '%s' "$raw" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')"
             case "$item" in
-              lm:*)
+              lm:*|LM:*)
                 name="${item#lm:}"
+                name="${name#LM:}"
                 [ -z "$name" ] && continue
                 echo "--- Library Manager: $name ---"
                 $CLI lib install "$name" || echo "UYARI: $name kurulamadi"
