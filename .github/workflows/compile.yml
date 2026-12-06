@@ -57,6 +57,8 @@ jobs:
         env:
           LIBS: ${{ github.event.inputs.libraries }}
         run: |
+                    ${CLI:-./bin/arduino-cli} lib update-index || true
+
           echo "Uygulamadan gelen kutuphane listesi: [${LIBS:-bos}]"
           if [ ! -z "$LIBS" ]; then
             echo "$LIBS" | tr ',' '\n' | while read lib; do
